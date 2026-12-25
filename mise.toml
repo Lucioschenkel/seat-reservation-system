@@ -1,3 +1,6 @@
+[env]
+GOTOOLCHAIN = "local" # Avoid quietly downloading a newer go if requested by a go.mod
+
 [tools]
 go = "1.27.5"
 node = "26.15.1"
