@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - libs/*
+
+minimumReleaseAge: 43200 # 30 days
+
+savePrefix: ""
