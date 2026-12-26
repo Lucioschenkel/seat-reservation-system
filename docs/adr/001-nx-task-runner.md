@@ -1,6 +1,6 @@
 # ADR-001: Nx as the task runner
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-25
 
 ## Context
@@ -31,3 +31,16 @@ Nx gives me a project graph, and `affected` resolution as well as a monorepo-wid
 - `{projectRoot}/**/*.go`
 
 A missing input can replay a cached passing test incorrectly. If that happens (even once), revisit this decision.
+
+## Results and Lessons Learned
+
+After setting up the Nx workspace, cache hits/misses behaved as expected for every target (e.g. test-only change does not invalidate the `build` target). Additionally, Nx catches changes in the Go runtime invalidating the cache (global vs mise pinned). `mise.toml` sets the Go version, `GOTOOLCHAIN=local` makes Go fail when go.work asks for a newer one, and the runtime input catches anything that slips through.
+
+Early on during the setup phase the `cwd` and `command` options in the target configuration in `apps/inventory/project.json` were conflicting: by default Nx runs from the workspace root, and I was trying to interpolate `{workspaceRoot}` in the `command` property. Nx errors out saying it can only be used at the beginning of an option. I solved this by running the build target from workspace root (which `go.work` makes possible) and setting the `cwd` option in `test` and `lint` so that both run from the `{projectRoot}`.
+
+One final hiccup was the fact that `gofmt -l` exits with a `0` status code even when it finds unformatted files, so the target needs `test -z "$(gofmt -l .)"` to exit with a non-zero status code and fail the Nx target.
+
+Not yet tested: dependencies between modules; revisit when `libs/contracts` or `tests/invariants` exists.
+
+> [!NOTE]
+> Nx is pinned to `24.0.7` to satisfy the `minimumReleaseAge` setting in `pnpm-workspace.yaml`.
