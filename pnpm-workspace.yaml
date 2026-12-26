@@ -2,6 +2,8 @@ packages:
   - apps/*
   - libs/*
 
+allowBuilds:
+  nx: false
 minimumReleaseAge: 43200 # 30 days
 
 savePrefix: ""

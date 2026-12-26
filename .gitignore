@@ -1,0 +1,7 @@
+node_modules/
+
+# Nx cache/project graph
+.nx/
+
+# Compiled code
+dist/

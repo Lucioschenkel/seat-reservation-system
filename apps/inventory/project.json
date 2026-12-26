@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "inventory",
+  "targets": {
+    "build": {
+      "command": "go build -o dist/{projectRoot}/inventory ./{projectRoot}",
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"]
+    },
+    "lint": {
+      "command": "go vet ./... && test -z \"$(gofmt -l .)\"",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "command": "go test -race ./...",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

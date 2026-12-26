@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/nx/schemas/nx-schema.json",
+  "namedInputs": {
+    "goSources": [
+      "{projectRoot}/go.mod",
+      "{projectRoot}/go.sum",
+      "{projectRoot}/**/*.go"
+    ],
+    "goProduction": [
+      "goSources",
+      "!{projectRoot}/**/*_test.go"
+    ],
+    "sharedGo": [
+      "{workspaceRoot}/go.work",
+      "{workspaceRoot}/mise.toml",
+      {
+        "runtime": "go version"
+      }
+    ]
+  },
+  "targetDefaults": {
+    "build": {
+      "cache": true,
+      "inputs": [
+        "goProduction",
+        "sharedGo"
+      ]
+    },
+    "lint": {
+      "cache": true,
+      "inputs": [
+        "goSources",
+        "sharedGo"
+      ]
+    },
+    "test": {
+      "cache": true,
+      "inputs": [
+        "goSources",
+        "sharedGo"
+      ]
+    }
+  },
+  "analytics": false
+}
