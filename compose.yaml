@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    env_file: .env.development
+    ports:
+      # 55432 avoids conflicts with an instance running on the host or via another container
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
+      interval: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+      timeout: 5s
+
+volumes:
+  pg_data:

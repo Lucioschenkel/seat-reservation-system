@@ -5,3 +5,7 @@ node_modules/
 
 # Compiled code
 dist/
+
+# .env files
+.env*
+!.env.development
