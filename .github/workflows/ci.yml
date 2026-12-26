@@ -7,8 +7,8 @@ on:
       - main
 
 concurrency:
-  cancel-in-progress: true
-  group: ${{ github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref_name }}
 
 jobs:
   check:
@@ -28,10 +28,13 @@ jobs:
         uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup toolchain
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
 
-      - run: pnpm install --frozen-lockfile
+      - name: Install npm packages with pnpm
+        run: pnpm install --frozen-lockfile
 
-      - run: go version && go env GOTOOLCHAIN
+      - name: Install go packages
+        run: go version && go env GOTOOLCHAIN
 
-      - run: pnpm nx affected -t lint test build
+      - name: Lint, Test and Build
+        run: pnpm nx affected -t lint test build
