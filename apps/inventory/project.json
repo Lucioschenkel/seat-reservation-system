@@ -12,6 +12,16 @@
         "cwd": "{projectRoot}"
       }
     },
+    "migrations": {
+      "command": "go run ./cmd/migrate",
+      "configurations": {
+        "development": {}
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
     "test": {
       "command": "go test -race ./...",
       "options": {
