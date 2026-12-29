@@ -1,7 +1,7 @@
 # ADR-008: Schema migrations
 
-- Status: proposed
-- Date: 2026-12-28
+- Status: accepted
+- Date: 2026-12-29
 
 ## Context
 
@@ -41,7 +41,9 @@ I'm choosing `goose`, because there's no learning curve (I've already worked wit
 
 #### Installation method
 
-The preferred method for installing command line tools in this project is `mise`, but `goose` isn't available in its registry. For that reason, I chose to install it using `go get -tool` at version `3.30.2`, which is the latest release that is at least a month old (see: [ADR-004](./004-dependency-policy.md)). At that point, `goose` can be invoked from the command line with `go tool goose ...`.
+The preferred method for installing command line tools in this project is `mise`, but `goose` isn't available in its registry. For that reason, I chose to install it as a dependency via `go get github.com/pressly/goose/v3` at version `3.30.2` (which is the latest release that is at least a month old, as required by [ADR-004](./004-dependency-policy.md)) and create a small wrapper for it under `apps/inventory/cmd/migrate/main.go` using its library API. An alternative would have been to install with `go get -tool`, but that brought in ~70 dependencies into `apps/inventory/go.mod`, in contrast with only 7 indirect and 2 direct dependencies when installed as a library. Their `go.mod` checksums still land in the workspace-level `go.work.sum`, but are not a part of the inventory service's binary since they're not imported anywhere. Using it from a separate project in the monorepo (e.g. `tools/`) proved too complex for what it was worth: dealing with `-modfile` + setting `GOWORK=off` on the fly, and being careful about the working directory for each command. The wrapper approach was already planned for the Testcontainers implementation, so this work can be reused later on.
+
+Using `goose` from a wrapper command also required a driver to be installed, since the database connection is started with a call to `database/sql`'s `Open`. For that, I used the `pgx` driver. It is lightweight, high-performance, and battle-tested by the Go community.
 
 > [!WARNING]
 > A package named `goose-agent` is available from `mise`, but it is a totally different tool (an AI agent), not a database migration tool.
@@ -52,11 +54,11 @@ Migrations should be placed under `apps/inventory/migrations`. The checkout syst
 
 ### Nx targets
 
-Since Nx has built-in support for `.env` files, I'll leverage that for the connection string used by `goose` (i.e. `GOOSE_DBSTRING`).
+Since Nx has built-in support for `.env` files, I'll leverage that for the connection string used by the database `Open` call in the wrapper command (i.e. `DATABASE_URL`).
 
-Nx also supports environment variable expansion, so the `GOOSE_DBSTRING` can be built up from the individual credentials used by the workspace-level `compose.yaml` file, avoiding duplication.
+Nx also supports environment variable expansion, so the `DATABASE_URL` can be built up from the individual credentials used by the workspace-level `compose.yaml` file, avoiding duplication.
 
-The `GOOSE_DBSTRING` environment variable for local development will live under a Git-committed `.env.development` file (which is safe to commit since it only expands other environment variables) under the `apps/inventory` project. This will require a target configuration named `development` in the migration target.
+The `DATABASE_URL` environment variable for local development will live under a Git-committed `.env.development` file (which is safe to commit since it only expands other environment variables) under the `apps/inventory` project. This will require a target configuration named `development` in the migration target.
 
 ### Down migrations
 
@@ -65,7 +67,7 @@ I've decided to leverage `down` migrations for local development, since they mak
 ## Consequences
 
 - Multiple migrations directories will coexist in different locations in the repo.
-- CI can simply set a `GOOSE_DBSTRING` environment variable directly, no fiddling with `.env` needed.
+- CI can simply set a `DATABASE_URL` environment variable directly, no fiddling with `.env` needed.
 - `goose` is a lightweight tool focused on migrations, it's not an ORM library. As it stands, in-app types must be kept in sync with the database schema manually. A future ADR should examine whether to bring in a tool like `sqlc` to generate Go code from SQL in an automated fashion.
 - Migrations that can't run in a transaction need `-- +goose NO TRANSACTION` at the top.
 
@@ -74,3 +76,4 @@ I've decided to leverage `down` migrations for local development, since they mak
 - Nx overrides workspace-level environment-variables (set through a `.env.development` file in the workspace root) with a project-level file (tested with `apps/inventory/.env.development` overriding `POSTGRES_DB` from root).
 - Nx expands environment variables within `.env` files (tested with a dummy environment variable interpolating `GOTOOLCHAIN` in `apps/inventory/.env.development` and a dummy target).
 - Loading environment variables within a project's `.env.development` file needs a `development` target configuration. A `defaultConfiguration` of development must also exist on the target, or otherwise be specified manually with `-c` or `--configuration` every time a target is invoked.
+- Bringing in `goose` with `go get -tool` inside `apps/inventory` bloated its `go.mod`. Adding it as a dependency with `go get github.com/...` kept the project-level `mod` file clean, and only required setting up a small wrapper.
