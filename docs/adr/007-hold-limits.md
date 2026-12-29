@@ -1,6 +1,6 @@
 # ADR-007: Hold limits
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-27
 
 ## Context
