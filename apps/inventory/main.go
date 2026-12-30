@@ -59,7 +59,10 @@ func run(ctx context.Context) error {
 	}
 
 	mux := http.NewServeMux()
+
+	getSeatsHandler := newGetSeatsHandler(pool)
 	mux.HandleFunc("GET /healthz", healthzHandler)
+	mux.HandleFunc("GET /seats", getSeatsHandler)
 
 	serveError := make(chan error, 1)
 	server := http.Server{
