@@ -22,6 +22,16 @@
         "cwd": "{projectRoot}"
       }
     },
+    "seed": {
+      "command": "go run ./cmd/seed",
+      "configurations": {
+        "development": {}
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
     "serve": {
       "command": "exec ../../dist/{projectRoot}/inventory",
       "continuous": true,
